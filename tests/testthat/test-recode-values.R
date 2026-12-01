@@ -205,6 +205,7 @@ test_that("`replace_values()` is type stable on `x`", {
   )
 
   x <- factor(c("a", "b"))
+  show_levels <- snapshot_factor_levels(x)
 
   # Common type would be character, but we use type of `x`
   expect_identical(
@@ -212,22 +213,22 @@ test_that("`replace_values()` is type stable on `x`", {
     factor(c("b", "b"), levels = c("a", "b"))
   )
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, transform = show_levels, {
     replace_values(x, "c" ~ "b")
   })
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, transform = show_levels, {
     replace_values(x, from = "c", to = "b")
   })
 
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, transform = show_levels, {
     replace_values(x, "a" ~ "c")
   })
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, transform = show_levels, {
     replace_values(x, from = "a", to = "c")
   })
 
   # Error index is right when `NULL` is involved
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, transform = show_levels, {
     replace_values(x, "a" ~ "b", NULL, "b" ~ "c")
   })
 })

@@ -44,7 +44,7 @@ test_that("factors equal only if levels equal", {
   local_options(lifecycle_verbosity = "quiet")
   df1 <- tibble(x = factor(c("a", "b")))
   df2 <- tibble(x = factor(c("a", "d")))
-  expect_snapshot({
+  expect_snapshot(transform = snapshot_factor_levels(df1$x, df2$x), {
     all_equal(df1, df2)
     all_equal(df2, df1)
   })
@@ -58,7 +58,7 @@ test_that("factor comparison requires strict equality of levels (#2440)", {
   expect_true(all_equal(df1, df2, convert = TRUE))
   expect_true(all_equal(df2, df1, convert = TRUE))
 
-  expect_snapshot({
+  expect_snapshot(transform = snapshot_factor_levels(df1$x, df2$x), {
     all_equal(df1, df2)
     all_equal(df2, df1)
   })
@@ -111,7 +111,7 @@ test_that("equality test fails when convert is FALSE and types don't match (#148
   df2 <- tibble(x = factor("a"))
   expect_true(all_equal(df1, df2, convert = TRUE))
 
-  expect_snapshot({
+  expect_snapshot(transform = snapshot_factor_levels(df2$x), {
     all_equal(df1, df2, convert = FALSE)
   })
 })
