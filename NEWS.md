@@ -1,5 +1,7 @@
 # dplyr (development version)
 
+* `bind_rows()`, `mutate()`, and other verbs no longer leave stale keys or indices on data.tables that can cause later lookups to miss rows (@yucheng-du, #6676).
+
 # dplyr 1.2.1
 
 * dplyr is now fully compliant with the R C API (#7819).

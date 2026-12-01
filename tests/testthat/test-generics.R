@@ -106,6 +106,40 @@ test_that("attributes of `template` are kept", {
   )
 })
 
+test_that("data.table lookups use the reconstructed rows (#6676)", {
+  skip_if_not_installed("data.table")
+
+  x <- data.table::data.table(id = 1:3, value = c("a", "b", "c"), key = "id")
+  data.table::setindexv(x, "value")
+  data.table::setattr(x, "label", "example")
+
+  out <- bind_rows(x, x)
+  expect_null(data.table::key(out))
+  expect_null(data.table::indices(out))
+  expect_identical(attr(out, "label"), "example")
+  lookup <- data.table::data.table(value = "b")
+  expect_identical(
+    merge(data.table::copy(out), lookup, by = "value")$id,
+    c(2L, 2L)
+  )
+
+  out <- mutate(x, id = rev(id))
+  expect_null(data.table::key(out))
+  lookup <- data.table::data.table(id = 1L)
+  expect_identical(merge(data.table::copy(out), lookup, by = "id")$value, "c")
+
+  out <- mutate(x, value = rev(value))
+  expect_identical(data.table::key(out), "id")
+  expect_null(data.table::indices(out))
+  out <- mutate(x, extra = 1L)
+  expect_identical(data.table::key(out), "id")
+  expect_identical(data.table::indices(out), "value")
+  data.table::set(out, j = "new", value = 5L)
+  expect_identical(out$new, rep(5L, 3))
+  expect_identical(data.table::key(x), "id")
+  expect_identical(data.table::indices(x), "value")
+})
+
 test_that("compact row names are retained", {
   data <- vec_rbind(tibble(a = 1), tibble(a = 2))
   template <- tibble()

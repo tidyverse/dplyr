@@ -210,6 +210,38 @@ dplyr_reconstruct.data.frame <- function(data, template) {
 }
 
 #' @export
+dplyr_reconstruct.data.table <- function(data, template) {
+  out <- dplyr_reconstruct.data.frame(data, template)
+
+  # Keys and secondary indices describe the original order and column values.
+  unchanged <- function(columns) {
+    old <- match(columns, names(template))
+    new <- match(columns, names(data))
+    if (anyNA(old) || anyNA(new)) {
+      return(FALSE)
+    }
+    all(map2_lgl(old, new, \(i, j) {
+      is_reference(.subset2(template, i), .subset2(data, j))
+    }))
+  }
+  if (!unchanged(attr(template, "sorted", exact = TRUE))) {
+    attr(out, "sorted") <- NULL
+  }
+  if (
+    !is.null(attr(template, "index", exact = TRUE)) &&
+      !unchanged(names(template))
+  ) {
+    attr(out, "index") <- NULL
+  }
+
+  # Rebuild the self-reference on the new table for by-reference updates.
+  if (is_installed("data.table")) {
+    out <- data.table::setalloccol(out)
+  }
+  out
+}
+
+#' @export
 dplyr_reconstruct.grouped_df <- function(data, template) {
   group_vars <- group_intersect(template, data)
   grouped_df(data, group_vars, drop = group_by_drop_default(template))
