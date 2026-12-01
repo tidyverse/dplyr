@@ -38,6 +38,7 @@ Imports:
 Suggests:
     broom,
     covr,
+    data.table,
     DBI,
     dbplyr (>= 2.2.1),
     ggplot2,
