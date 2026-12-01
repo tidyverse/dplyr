@@ -518,6 +518,7 @@ test_that("replace_when() retains the type of `x`", {
   )
 
   x <- factor(c("a", "b", "c"))
+  show_levels <- snapshot_factor_levels(x)
 
   # Note common type would be character
   expect_identical(
@@ -526,11 +527,11 @@ test_that("replace_when() retains the type of `x`", {
   )
 
   # Can't cast to unknown level
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, transform = show_levels, {
     replace_when(x, x == "a" ~ "d")
   })
   # Error index is right when `NULL` is involved
-  expect_snapshot(error = TRUE, {
+  expect_snapshot(error = TRUE, transform = show_levels, {
     replace_when(x, x == "a" ~ "b", NULL, x == "b" ~ "d")
   })
 })
