@@ -824,7 +824,7 @@ as_across_fn_call <- function(fn, var, env, mask) {
     # Transform inlinable lambdas to simple quosured calls
     arg <- names(formals(fn))[[1]]
     expr <- body(fn)
-    expr <- expr_substitute(expr, sym(arg), sym(var))
+    expr <- expr_substitute(expr, sym(arg), sym(var), replace_fields = FALSE)
     new_quosure(expr, env)
   } else {
     # Non-inlinable elements are wrapped in a quosured call. It's
@@ -976,7 +976,7 @@ quo_eval_fns <- function(quo, mask, error_call = caller_env()) {
         }
 
         if (is_inlinable_formula(x)) {
-          x <- expr_substitute(x, quote(.), quote(.x))
+          x <- expr_substitute(x, quote(.), quote(.x), replace_fields = FALSE)
           fn <- new_function(pairlist2(.x = ), f_rhs(x), empty_env())
           return(fn)
         }

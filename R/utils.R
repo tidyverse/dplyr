@@ -103,16 +103,20 @@ maybe_restart <- function(restart) {
   }
 }
 
-expr_substitute <- function(expr, old, new) {
+# Scoped verbs substitute field names too, e.g. `any_vars(.data$.)`.
+expr_substitute <- function(expr, old, new, replace_fields = TRUE) {
   expr <- duplicate(expr)
   switch(
     typeof(expr),
-    language = node_walk_replace(node_cdr(expr), old, new),
+    language = node_walk_replace(expr, old, new, replace_fields),
     symbol = if (identical(expr, old)) return(new)
   )
   expr
 }
-node_walk_replace <- function(node, old, new) {
+node_walk_replace <- function(call, old, new, replace_fields) {
+  object_only <- !replace_fields && is_call(call, "$")
+  node <- node_cdr(call)
+
   while (!is_null(node)) {
     switch(
       typeof(node_car(node)),
@@ -120,12 +124,16 @@ node_walk_replace <- function(node, old, new) {
         !is_call(node_car(node), c("~", "function")) ||
           is_call(node_car(node), "~", n = 2)
       ) {
-        node_walk_replace(node_cdar(node), old, new)
+        node_walk_replace(node_car(node), old, new, replace_fields)
       },
       symbol = if (identical(node_car(node), old)) {
         node_poke_car(node, new)
       }
     )
+    # Only the object in `object$field` is evaluated.
+    if (object_only) {
+      break
+    }
     node <- node_cdr(node)
   }
 }

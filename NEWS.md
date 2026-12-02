@@ -1,5 +1,8 @@
 # dplyr (development version)
 
+* `across()` now preserves field names such as `$x` when it inlines an anonymous
+  function or formula (@kshptl, #6892).
+
 # dplyr 1.2.1
 
 * dplyr is now fully compliant with the R C API (#7819).
