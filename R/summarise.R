@@ -224,12 +224,12 @@ summarise_cols <- function(data, dots, by, verb, error_call = caller_env()) {
   results <- list()
   out_names <- character()
 
-  local_error_context(dots, 0L, mask = mask)
+  warnings_state$context <- local_error_context(dots, 0L, mask = mask)
 
   withCallingHandlers(
     {
       for (i in seq_along(dots)) {
-        poke_error_context(dots, i, mask = mask)
+        warnings_state$context <- poke_error_context(dots, i, mask = mask)
         context_poke("column", old_current_column)
 
         dot <- dots[[i]]
@@ -325,7 +325,6 @@ summarise_cols <- function(data, dots, by, verb, error_call = caller_env()) {
     },
     warning = dplyr_warning_handler(
       state = warnings_state,
-      mask = mask,
       error_call = error_call
     )
   )

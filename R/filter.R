@@ -376,7 +376,6 @@ filter_eval <- function(
 
   warning_handler <- dplyr_warning_handler(
     state = warnings_state,
-    mask = mask,
     error_call = error_call
   )
 
@@ -389,7 +388,7 @@ filter_eval <- function(
       error_call = error_call
     ),
     warning = function(cnd) {
-      local_error_context(dots, i, mask)
+      warnings_state$context <- new_error_context(dots, i, mask)
       warning_handler(cnd)
     },
     `dplyr:::signal_filter_one_column_matrix` = function(e) {

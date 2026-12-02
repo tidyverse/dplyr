@@ -107,6 +107,7 @@ new_error_context <- function(dots, i, mask) {
 poke_error_context <- function(dots, i, mask) {
   ctxt <- new_error_context(dots, i, mask = mask)
   context_poke("dplyr_error_context", ctxt)
+  ctxt
 }
 
 mask_type <- function(mask = peek_mask()) {
@@ -290,7 +291,7 @@ on_load({
   the$last_cmd_frame <- ""
 })
 
-dplyr_warning_handler <- function(state, mask, error_call) {
+dplyr_warning_handler <- function(state, error_call) {
   # `error_call()` does some non-trivial work, e.g. climbing frame
   # environments to find generic calls. We avoid evaluating it
   # repeatedly in the loop by assigning it here (lazily as we only
@@ -303,10 +304,10 @@ dplyr_warning_handler <- function(state, mask, error_call) {
       cnd$trace <- trace_back(bottom = error_call)
     }
 
+    # A nested verb can still have its mask and error context in scope here.
     new <- cnd_data(
       cnd = cnd,
-      ctxt = peek_error_context(),
-      mask = mask,
+      ctxt = state$context,
       call = error_call_forced
     )
 
