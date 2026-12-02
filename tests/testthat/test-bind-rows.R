@@ -81,6 +81,35 @@ test_that("bind_rows respects the drop attribute of grouped df", {
   expect_equal(group_size(gg), c(4L, 4L, 0L))
 })
 
+test_that("bind_rows() drops a data.table key when rows change order (#6676)", {
+  skip_if_not_installed("data.table")
+
+  dt <- data.table::data.table(letter = c("a", "b"), key = "letter")
+  rows <- with_dt(dt, list(dt[2], dt[1]))
+  data.table::setattr(rows[[1]], "label", "letters")
+  out <- bind_rows(rows)
+
+  expect_identical(class(out), class(dt))
+  expect_identical(attr(out, "label"), "letters")
+  expect_identical(data.table::key(rows[[1]]), "letter")
+  expect_null(data.table::key(out))
+  letters <- with_dt(out, dt[letter %in% c("a", "b"), letter])
+  expect_identical(letters, c("b", "a"))
+})
+
+test_that("bind_rows() drops secondary data.table indices (#6676)", {
+  skip_if_not_installed("data.table")
+
+  dt <- data.table::data.table(id = c(5L, 2:4))
+  dt <- unserialize(serialize(dt, NULL))
+  data.table::setindexv(dt, "id")
+  out <- bind_rows(dt, data.table::data.table(id = -1L))
+
+  expect_identical(data.table::indices(dt), "id")
+  expect_null(data.table::indices(out))
+  expect_identical(with_dt(out, dt[id == -1L, id]), -1L)
+})
+
 # bind_rows() magic ---------------------------------------------------
 
 test_that("bind_rows() handles lists of data frames #1389", {

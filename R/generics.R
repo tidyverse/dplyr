@@ -210,6 +210,49 @@ dplyr_reconstruct.data.frame <- function(data, template) {
 }
 
 #' @export
+dplyr_reconstruct.data.table <- function(data, template) {
+  out <- NextMethod()
+
+  key <- attr(out, "sorted", exact = TRUE)
+  if (!is.null(key) && !data_table_key_is_valid(out, template, key)) {
+    attr(out, "sorted") <- NULL
+  }
+
+  # Let data.table rebuild its secondary indices on the new table.
+  attr(out, "index") <- NULL
+  out
+}
+
+data_table_key_is_valid <- function(data, template, key) {
+  if (!all(key %in% names(data))) {
+    return(FALSE)
+  }
+
+  # A plain list carries neither the inherited key nor any secondary indices.
+  cols <- unclass(data)[key]
+  old <- unclass(template)[key]
+  # integer64 stores distinct integers in the bit patterns of double NaNs.
+  if (identical(cols, old, num.eq = FALSE, single.NA = FALSE)) {
+    return(TRUE)
+  }
+
+  key_types <- c("logical", "integer", "double", "complex", "character")
+  can_key <- function(x) {
+    # data.table translates character keys to UTF-8 before ordering them.
+    is.null(dim(x)) &&
+      typeof(x) %in% key_types &&
+      !(is.character(x) && any(Encoding(x) == "bytes"))
+  }
+  if (!all(map_lgl(cols, can_key)) || !is_installed("data.table")) {
+    return(FALSE)
+  }
+
+  # Use data.table's key ordering, including its collation and missing values.
+  ranks <- data.table::frankv(cols, na.last = FALSE, ties.method = "first")
+  !is.unsorted(ranks)
+}
+
+#' @export
 dplyr_reconstruct.grouped_df <- function(data, template) {
   group_vars <- group_intersect(template, data)
   grouped_df(data, group_vars, drop = group_by_drop_default(template))
