@@ -1,5 +1,9 @@
 # dplyr (development version)
 
+* `bind_rows()` and other verbs now drop stale data.table keys and secondary
+  indices. They preserve the key when the result is still sorted by its key
+  columns (@kshptl, #6676).
+
 # dplyr 1.2.1
 
 * dplyr is now fully compliant with the R C API (#7819).

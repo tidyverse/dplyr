@@ -84,6 +84,82 @@ test_that("reconstruct method gets a data frame", {
 
 # dplyr_reconstruct -------------------------------------------------------
 
+test_that("mutate() preserves an unchanged data.table key (#6676)", {
+  skip_if_not_installed("data.table")
+
+  dt <- data.table::data.table(id = c("a", "b"), value = 10:11, key = "id")
+  out <- mutate(dt, extra = 1L)
+
+  expect_identical(with_dt(out, dt["b", value]), 11L)
+})
+
+test_that("mutate() drops a data.table key when a key column changes (#6676)", {
+  skip_if_not_installed("data.table")
+
+  dt <- data.table::data.table(id = c("a", "b"), key = "id")
+  out <- mutate(dt, id = rev(id))
+
+  expect_null(data.table::key(out))
+  expect_identical(with_dt(out, dt[id %in% c("a", "b"), id]), c("b", "a"))
+  expect_identical(data.table::key(dt), "id")
+})
+
+test_that("a data.table key can be replaced with unsortable values", {
+  skip_if_not_installed("data.table")
+
+  dt <- data.table::data.table(id = c("a", "b"), key = "id")
+  byte <- rawToChar(as.raw(0xff))
+  Encoding(byte) <- "bytes"
+  out <- mutate(dt, id = c("b", byte))
+
+  expect_null(data.table::key(out))
+  expect_identical(out$id, c("b", byte))
+})
+
+test_that("mutate() detects changes to negative integer64 keys (#6676)", {
+  skip_if_not_installed("data.table")
+  skip_if_not_installed("bit64")
+
+  dt <- data.table::data.table(
+    id = bit64::as.integer64(-4:-1),
+    value = letters[1:4],
+    key = "id"
+  )
+  dt <- unserialize(serialize(dt, NULL))
+  out <- mutate(dt, id = rev(id))
+
+  value <- with_dt(out, dt[list(bit64::as.integer64(-4L)), on = "id", value])
+  expect_identical(value, "d")
+})
+
+test_that("row subsets keep a data.table key when they preserve order (#6676)", {
+  skip_if_not_installed("data.table")
+
+  dt <- data.table::data.table(id = c("a", "b", "c"), value = 10:12, key = "id")
+
+  expect_identical(with_dt(filter(dt, value > 10L), dt["b", value]), 11L)
+  expect_identical(with_dt(slice_head(dt, n = 2L), dt["b", value]), 11L)
+  expect_null(data.table::key(slice(dt, 3:1)))
+  expect_null(data.table::key(dplyr_row_slice(dt, c(2L, NA_integer_))))
+})
+
+test_that("joins preserve a data.table key when rows stay in key order (#6676)", {
+  skip_if_not_installed("data.table")
+
+  dt <- data.table::data.table(id = c("a", "b", "c"), value = 10:12, key = "id")
+
+  matched <- inner_join(dt, data.frame(id = c("b", "c")), by = "id")
+  expect_identical(with_dt(matched, dt["b", value]), 11L)
+
+  matches <- data.frame(id = c("b", "b"), extra = 1:2)
+  expanded <- left_join(dt, matches, by = "id")
+  expect_identical(with_dt(expanded, dt["b", value]), c(11L, 11L))
+
+  appended <- full_join(dt, data.frame(id = "A"), by = "id")
+  expect_null(data.table::key(appended))
+  expect_identical(appended$id, c("a", "b", "c", "A"))
+})
+
 test_that("classes are restored", {
   expect_identical(
     dplyr_reconstruct(tibble(), data.frame()),

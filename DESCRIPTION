@@ -36,8 +36,10 @@ Imports:
     utils,
     vctrs (>= 0.7.1)
 Suggests:
+    bit64,
     broom,
     covr,
+    data.table,
     DBI,
     dbplyr (>= 2.2.1),
     ggplot2,
