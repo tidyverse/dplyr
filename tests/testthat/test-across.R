@@ -804,6 +804,19 @@ test_that("across() inlines formulas", {
   )
 })
 
+test_that("across() preserves field names in inlined lambdas (#6892)", {
+  df <- tibble(col = tibble(x = 1:2, . = 3:4, col = 5:6))
+
+  expect_identical(
+    mutate(df, across(col, function(x) x$x)),
+    tibble(col = 1:2)
+  )
+  expect_identical(
+    mutate(df, across(col, ~ .$. + 1L)),
+    tibble(col = 4:5)
+  )
+})
+
 test_that("inlined and non inlined lambdas work", {
   df <- data.frame(foo = 1:2, bar = 100:101)
   exp <- data.frame(foo = c(101.5, 102.5), bar = c(200.5, 201.5))
