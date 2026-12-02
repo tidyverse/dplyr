@@ -1,5 +1,8 @@
 # dplyr (development version)
 
+* Nested grouped `mutate()` calls now report warnings with the argument and
+  group from each call (@kshptl, #6939).
+
 # dplyr 1.2.1
 
 * dplyr is now fully compliant with the R C API (#7819).

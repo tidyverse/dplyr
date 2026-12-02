@@ -120,6 +120,23 @@ test_that("warnings are collected for `last_dplyr_warnings()`", {
   })
 })
 
+test_that("nested grouped mutate() reports warnings from both groups (#6939)", {
+  inner <- function() {
+    df <- tibble(b = 2)
+    mutate(df, y = sqrt(-b), .by = b)$y
+  }
+
+  df <- tibble(a = 1)
+  w <- expect_warning(out <- mutate(df, x = inner(), .by = a), "NaNs produced")
+
+  expect_identical(out, tibble(a = 1, x = NaN))
+  msg <- conditionMessage(w)
+  expect_match(msg, "In argument: `x = inner()`.", fixed = TRUE)
+  expect_match(msg, "In group 1: `a = 1`.", fixed = TRUE)
+  expect_match(msg, "In argument: `y = sqrt(-b)`.", fixed = TRUE)
+  expect_match(msg, "In group 1: `b = 2`.", fixed = TRUE)
+})
+
 test_that("complex backtraces with base and rlang warnings", {
   skip_if_not_installed("base", "3.6.0")
   local_options(

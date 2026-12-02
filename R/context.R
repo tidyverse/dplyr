@@ -90,12 +90,15 @@ cur_group_label <- function(
   )
 }
 
-cur_group_data <- function(mask_type) {
+cur_group_data <- function(mask_type, mask) {
   switch(
     mask_type,
     ungrouped = list(),
-    grouped = list(id = cur_group_id(), group = cur_group()),
-    rowwise = list(id = cur_group_id()),
+    grouped = list(
+      id = mask$get_current_group_id(),
+      group = mask$current_key()
+    ),
+    rowwise = list(id = mask$get_current_group_id()),
     stop_mask_type(mask_type)
   )
 }
@@ -107,12 +110,13 @@ stop_mask_type <- function(type) {
   )
 }
 
-cnd_data <- function(cnd, ctxt, mask, call) {
+cnd_data <- function(cnd, ctxt, call) {
+  mask <- ctxt$mask
   mask_type <- mask_type(mask)
   has_group_data <- has_active_group_context(mask)
 
   if (has_group_data) {
-    group_data <- cur_group_data(mask_type)
+    group_data <- cur_group_data(mask_type, mask)
   } else {
     group_data <- NULL
   }
