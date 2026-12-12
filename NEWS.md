@@ -1,5 +1,8 @@
 # dplyr (development version)
 
+* The `across()` documentation now describes the legacy `.names` placeholders
+  `{col}` and `{fn}` (@M-Colley, #7692).
+
 # dplyr 1.2.1
 
 * dplyr is now fully compliant with the R C API (#7819).
