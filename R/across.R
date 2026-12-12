@@ -54,6 +54,9 @@
 #'   `{.fn}` to stand for the name of the function being applied. The default
 #'   (`NULL`) is equivalent to `"{.col}"` for the single function case and
 #'   `"{.col}_{.fn}"` for the case where a list is used for `.fns`.
+#'
+#'   The legacy placeholders `{col}` and `{fn}` are aliases for `{.col}` and
+#'   `{.fn}`. Use `{.col}` and `{.fn}` in new code.
 #' @param .unpack `r lifecycle::badge("experimental")`
 #'
 #'   Optionally [unpack][tidyr::unpack()] data frames returned by functions in

@@ -44,7 +44,10 @@ directly in \code{.fns} by using a lambda. For example, instead of
 columns. This can use \code{{.col}} to stand for the selected column name, and
 \code{{.fn}} to stand for the name of the function being applied. The default
 (\code{NULL}) is equivalent to \code{"{.col}"} for the single function case and
-\code{"{.col}_{.fn}"} for the case where a list is used for \code{.fns}.}
+\code{"{.col}_{.fn}"} for the case where a list is used for \code{.fns}.
+
+The legacy placeholders \code{{col}} and \code{{fn}} are aliases for \code{{.col}} and
+\code{{.fn}}. Use \code{{.col}} and \code{{.fn}} in new code.}
 
 \item{.unpack}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
