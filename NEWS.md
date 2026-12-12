@@ -1,5 +1,8 @@
 # dplyr (development version)
 
+* `rename_with()` now reports the original column names when new names collide
+  (@M-Colley, #7006).
+
 # dplyr 1.2.1
 
 * dplyr is now fully compliant with the R C API (#7819).

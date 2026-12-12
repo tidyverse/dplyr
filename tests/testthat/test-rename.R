@@ -69,9 +69,24 @@ test_that("passes ... along", {
 
 test_that("can't create duplicated names", {
   df <- tibble(x = 1, y = 2)
-  expect_error(
+  err <- expect_error(
     df |> rename_with(~ rep_along(.x, "X")),
-    class = "vctrs_error_names"
+    class = "vctrs_error_names_must_be_unique"
+  )
+  expect_match(
+    conditionMessage(err),
+    'The original column names are "x" and "y".',
+    fixed = TRUE
+  )
+
+  err <- expect_error(
+    df |> rename_with(~ "y", x),
+    class = "vctrs_error_names_must_be_unique"
+  )
+  expect_match(
+    conditionMessage(err),
+    'The original column names are "x" and "y".',
+    fixed = TRUE
   )
 })
 
