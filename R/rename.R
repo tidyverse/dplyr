@@ -105,8 +105,19 @@ rename_with.data.frame <- function(.data, .fn, .cols = everything(), ...) {
     )
   }
 
+  old_names <- names
   names <- vec_assign(names, cols, new)
-  names <- vec_as_names(names, repair = "check_unique")
+  names <- withCallingHandlers(
+    vec_as_names(names, repair = "check_unique"),
+    vctrs_error_names_must_be_unique = function(cnd) {
+      original <- old_names[vec_duplicate_detect(names)]
+      info <- cli::format_message(c(
+        i = "The original column names are {.val {original}}."
+      ))
+      cnd$footer <- c(cnd_footer(cnd), info)
+      stop(cnd)
+    }
+  )
 
   set_names(.data, names)
 }
