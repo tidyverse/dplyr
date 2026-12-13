@@ -1,5 +1,7 @@
 # dplyr (development version)
 
+* `between()` now warns when `right` is less than `left` (@M-Colley, #7792).
+
 # dplyr 1.2.1
 
 * dplyr is now fully compliant with the R C API (#7819).

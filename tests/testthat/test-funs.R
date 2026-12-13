@@ -12,6 +12,28 @@ test_that("can be vectorized along `left` and `right`", {
   expect_identical(between(1:2, 0L, c(0L, 3L)), c(FALSE, TRUE))
 })
 
+test_that("warns when `right` is less than `left` (#7792)", {
+  expect_snapshot({
+    x <- between(4, 10, 2)
+    x
+  })
+  expect_warning(between(4, 10, 2), "must not be less")
+
+  # Vectorized bounds
+  expect_warning(between(1:3, c(1, 3, 1), c(2, 2, 3)), "must not be less")
+  expect_warning(between(1:3, 3, c(4, 5, 1)), "must not be less")
+})
+
+test_that("does not warn when `left == right` or a bound is `NA` (#7792)", {
+  na <- NA_real_
+
+  expect_no_warning(between(1, 1, 1))
+  expect_no_warning(between(1, na, na))
+  expect_no_warning(between(1, na, 0))
+  expect_no_warning(between(1, 2, na))
+  expect_no_warning(between(1:2, c(na, 2), c(0, na)))
+})
+
 test_that("compatible with base R", {
   x <- runif(1e3)
   expect_equal(between(x, 0.25, 0.5), x >= 0.25 & x <= 0.5)
@@ -89,10 +111,11 @@ test_that("ptype argument works as expected with non-alphabetical ordered factor
   )
 
   # Test without ptype (uses alphabetical order)
-  expect_identical(
-    between(x, "c", "a"),
-    c(FALSE, FALSE, FALSE, FALSE)
+  expect_warning(
+    out <- between(x, "c", "a"),
+    "must not be less"
   )
+  expect_identical(out, c(FALSE, FALSE, FALSE, FALSE))
 })
 
 test_that("ptype argument affects type casting", {

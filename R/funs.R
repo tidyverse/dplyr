@@ -56,6 +56,8 @@ between <- function(x, left, right, ..., ptype = NULL) {
   left <- args$left
   right <- args$right
 
+  check_between_bounds(left, right)
+
   left <- vec_compare(x, left)
   left <- left >= 0L
 
@@ -63,6 +65,22 @@ between <- function(x, left, right, ..., ptype = NULL) {
   right <- right <= 0L
 
   left & right
+}
+
+check_between_bounds <- function(left, right, call = caller_env()) {
+  # `NA` in either bound is ambiguous, so `vec_compare()` returns `NA`
+  # and no warning is thrown.
+  if (any(vec_compare(right, left) < 0L, na.rm = TRUE)) {
+    warn(
+      c(
+        "`right` must not be less than `left`.",
+        i = "Did you swap `left` and `right`?"
+      ),
+      call = call
+    )
+  }
+
+  invisible()
 }
 
 #' Cumulative versions of any, all, and mean
