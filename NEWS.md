@@ -1,5 +1,8 @@
 # dplyr (development version)
 
+* `group_modify()` now has a method for rowwise data frames that calls `.f` once
+  per row, like `group_map()` does (@M-Colley, #6870).
+
 # dplyr 1.2.1
 
 * dplyr is now fully compliant with the R C API (#7819).

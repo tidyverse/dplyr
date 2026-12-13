@@ -152,3 +152,56 @@ test_that("`keep =` is defunct", {
     group_modify(gdf, keep = TRUE)
   })
 })
+
+test_that("group_modify() calls `.f` once per row of a rowwise_df (#6870)", {
+  df <- tibble(a = 1:2)
+  n_calls <- 0L
+
+  out <- df |>
+    rowwise() |>
+    group_modify(function(.x, .y) {
+      n_calls <<- n_calls + 1L
+      tibble(rows = nrow(.x))
+    })
+
+  expect_identical(n_calls, 2L)
+  expect_identical(out, rowwise(tibble(rows = c(1L, 1L))))
+})
+
+test_that("group_modify() keeps the rowwise id variables (#6870)", {
+  df <- tibble(id = c("x", "y"), a = 1:2)
+
+  out <- df |>
+    rowwise(id) |>
+    group_modify(~ tibble(b = .x$a * 10L, c = c(.x$a, .x$a)))
+
+  expect_identical(group_vars(out), "id")
+  expect_s3_class(out, "rowwise_df")
+  expect_identical(out$id, c("x", "x", "y", "y"))
+  expect_identical(out$b, c(10L, 10L, 20L, 20L))
+
+  expect_snapshot(error = TRUE, {
+    rowwise(df, id) |> group_modify(~ tibble(id = 1))
+  })
+  expect_snapshot(error = TRUE, {
+    rowwise(df, id) |> group_modify(~10)
+  })
+})
+
+test_that("group_modify() works on empty rowwise_df (#6870)", {
+  out <- tibble(a = integer()) |>
+    rowwise() |>
+    group_modify(~ tibble(b = .x$a))
+
+  expect_s3_class(out, "rowwise_df")
+  expect_identical(names(out), "b")
+  expect_identical(nrow(out), 0L)
+})
+
+test_that("group_modify() ignores `.keep` for a rowwise_df (#6870)", {
+  df <- rowwise(tibble(id = 1:2, a = 3:4), id)
+
+  expect_snapshot(out <- group_modify(df, ~ .x["a"], .keep = FALSE))
+  expect_named(out, c("id", "a"))
+  expect_identical(group_vars(out), "id")
+})

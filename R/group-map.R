@@ -52,10 +52,12 @@ as_group_map_function <- function(.f, error_call = caller_env()) {
 #'   that identifies the group
 #'
 #' @param ... Additional arguments passed on to `.f`
-#' @param .keep are the grouping variables kept in `.x`
+#' @param .keep are the grouping variables kept in `.x`. Ignored for rowwise
+#'   data frames, where `.x` always contains all columns.
 #'
 #' @return
-#'  - `group_modify()` returns a grouped tibble. In that case `.f` must return a data frame.
+#'  - `group_modify()` returns a grouped tibble, or a rowwise tibble for rowwise
+#'    input. In that case `.f` must return a data frame.
 #'  - `group_map()` returns a list of results from calling `.f` on each group.
 #'  - `group_walk()` calls `.f` for side effects and returns the input `.tbl`, invisibly.
 #'
@@ -228,6 +230,52 @@ group_modify.grouped_df <- function(
     attr(chunks, "ptype")
   }
   grouped_df(res, group_vars(.data), group_by_drop_default(.data))
+}
+
+#' @export
+group_modify.rowwise_df <- function(
+  .data,
+  .f,
+  ...,
+  .keep = FALSE,
+  keep = deprecated()
+) {
+  if (!missing(keep)) {
+    lifecycle::deprecate_stop(
+      "1.0.0",
+      "group_modify(keep = )",
+      "group_modify(.keep = )"
+    )
+  }
+  if (!missing(.keep)) {
+    warn(".keep is ignored in group_modify(<rowwise_df>)")
+  }
+
+  tbl_group_vars <- group_vars(.data)
+  .f <- as_group_map_function(.f)
+
+  error_call <- current_env()
+  fun <- function(.x, .y) {
+    res <- .f(.x, .y, ...)
+    if (!inherits(res, "data.frame")) {
+      abort("The result of `.f` must be a data frame.", call = error_call)
+    }
+    if (any(bad <- names(res) %in% tbl_group_vars)) {
+      msg <- glue(
+        "The returned data frame cannot contain the original grouping variables: {names}.",
+        names = paste(names(res)[bad], collapse = ", ")
+      )
+      abort(msg, call = error_call)
+    }
+    bind_cols(.y[rep(1L, nrow(res)), , drop = FALSE], res)
+  }
+  chunks <- group_map(.data, fun)
+  res <- if (length(chunks) > 0L) {
+    bind_rows(!!!chunks)
+  } else {
+    attr(chunks, "ptype")
+  }
+  rowwise(res, all_of(tbl_group_vars))
 }
 
 #' @export
