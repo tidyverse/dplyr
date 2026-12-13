@@ -202,3 +202,19 @@ test_that("can collect warnings in main verbs", {
     warnings[[97]] # summarise()
   })
 })
+
+test_that("warnings from a nested verb keep the outer group context (#7008)", {
+  reset_dplyr_warnings()
+
+  f <- function() {
+    summarise(data.frame(id = 1:2), n = warning("test"), .by = "id")
+  }
+
+  cnd <- catch_cnd(
+    reframe(data.frame(gear = 1:2), f(), .by = "gear"),
+    classes = "warning"
+  )
+  expect_s3_class(cnd, "warning")
+  expect_match(cnd_message(cnd), "In group 1: `gear = 1`", fixed = TRUE)
+  expect_match(cnd_message(cnd), "In group 1: `id = 1`", fixed = TRUE)
+})
