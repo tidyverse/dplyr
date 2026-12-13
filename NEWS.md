@@ -1,5 +1,8 @@
 # dplyr (development version)
 
+* The `between()` documentation now explains that character boundaries are not
+  parsed when `x` is a date (@M-Colley, #7702).
+
 # dplyr 1.2.1
 
 * dplyr is now fully compliant with the R C API (#7819).

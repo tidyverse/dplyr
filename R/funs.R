@@ -7,6 +7,14 @@
 #' `x`, `left`, and `right` are all cast to their common type before the
 #' comparison is made. Use the `ptype` argument to specify the type manually.
 #'
+#' The comparison uses [vctrs::vec_compare()] and the vctrs common type rules,
+#' so `between()` does not always agree with `>=` and `<=`. Base R operators
+#' parse a character vector when the other side is a date, but vctrs does not
+#' parse character vectors. For example, `x >= "2010-01-01"` works for a
+#' `<Date>` `x`, while `between(x, "2010-01-01", "2010-01-04")` fails because
+#' `<Date>` and `<character>` have no common type. Convert the boundaries
+#' first, for example with [as.Date()].
+#'
 #' @inheritParams rlang::args_dots_empty
 #'
 #' @param x A vector
@@ -41,6 +49,10 @@
 #' )
 #' between(x, "medium", "high")
 #' between(x, "medium", "high", ptype = x)
+#'
+#' # Character boundaries are not parsed as dates, so convert them first
+#' date <- as.Date("2010-01-02")
+#' between(date, as.Date("2010-01-01"), as.Date("2010-01-04"))
 between <- function(x, left, right, ..., ptype = NULL) {
   check_dots_empty0(...)
 
