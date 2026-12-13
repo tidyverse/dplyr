@@ -1,3 +1,16 @@
+# warns when `right` is less than `left` (#7792)
+
+    Code
+      x <- between(4, 10, 2)
+    Condition
+      Warning in `between()`:
+      `right` must not be less than `left`.
+      i Did you swap `left` and `right`?
+    Code
+      x
+    Output
+      [1] FALSE
+
 # takes the common type between all inputs (#6478)
 
     Code
