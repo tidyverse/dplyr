@@ -1,5 +1,9 @@
 # dplyr (development version)
 
+* Warnings signalled from a verb nested inside `summarise()`, `reframe()` or
+  `mutate()` no longer cause an error when dplyr reports them
+  (@M-Colley, #7008).
+
 # dplyr 1.2.1
 
 * dplyr is now fully compliant with the R C API (#7819).
