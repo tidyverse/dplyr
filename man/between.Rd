@@ -28,6 +28,14 @@ vectors and translated to the appropriate SQL for remote tables.
 \details{
 \code{x}, \code{left}, and \code{right} are all cast to their common type before the
 comparison is made. Use the \code{ptype} argument to specify the type manually.
+
+The comparison uses \code{\link[vctrs:vec_compare]{vctrs::vec_compare()}} and the vctrs common type rules,
+so \code{between()} does not always agree with \code{>=} and \code{<=}. Base R operators
+parse a character vector when the other side is a date, but vctrs does not
+parse character vectors. For example, \code{x >= "2010-01-01"} works for a
+\verb{<Date>} \code{x}, while \code{between(x, "2010-01-01", "2010-01-04")} fails because
+\verb{<Date>} and \verb{<character>} have no common type. Convert the boundaries
+first, for example with \code{\link[=as.Date]{as.Date()}}.
 }
 \examples{
 between(1:12, 7, 9)
@@ -46,6 +54,10 @@ x <- ordered(
 )
 between(x, "medium", "high")
 between(x, "medium", "high", ptype = x)
+
+# Character boundaries are not parsed as dates, so convert them first
+date <- as.Date("2010-01-02")
+between(date, as.Date("2010-01-01"), as.Date("2010-01-04"))
 }
 \seealso{
 \code{\link[=join_by]{join_by()}} if you are looking for documentation for the \code{between()} overlap
