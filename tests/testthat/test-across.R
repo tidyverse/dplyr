@@ -142,6 +142,41 @@ test_that("across(.unpack =) uses the result of `.names` as `{outer}`", {
   expect_named(out, c("x", "y", "a.x.f", "b.x.f", "a.y.f", "b.y.f"))
 })
 
+test_that("across(.unpack =) delays the `.names` uniqueness check until after unpacking (#6934)", {
+  df <- tibble(var1 = 1:3)
+  metric_a <- function(x) tibble(a = x, a_info = x + 1)
+  metric_b <- function(x) tibble(b = x, b_info = x + 1)
+
+  out <- mutate(
+    df,
+    across(
+      var1,
+      list(\(x) metric_a(x), \(x) metric_b(x)),
+      .unpack = "{inner}",
+      .names = "{.col}_"
+    )
+  )
+  expect_named(out, c("var1", "a", "a_info", "b", "b_info"))
+
+  # Names are still checked for uniqueness after unpacking
+  expect_snapshot(error = TRUE, {
+    mutate(
+      df,
+      across(
+        var1,
+        list(\(x) metric_a(x), \(x) metric_a(x)),
+        .unpack = "{inner}",
+        .names = "{.col}_"
+      )
+    )
+  })
+
+  # Without `.unpack`, duplicated `.names` still error
+  expect_snapshot(error = TRUE, {
+    mutate(df, across(var1, list(identity, identity), .names = "{.col}_"))
+  })
+})
+
 test_that("across(.unpack =) errors if the unpacked data frame has non-unique names", {
   fn <- function(x) {
     tibble(a = x, b = x)

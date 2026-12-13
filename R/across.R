@@ -259,7 +259,8 @@ across <- function(.cols, .fns, ..., .names = NULL, .unpack = FALSE) {
     .caller_env = caller_env,
     mask = mask,
     error_call = error_call,
-    across_if_fn = across_if_fn
+    across_if_fn = across_if_fn,
+    name_repair = if (.unpack) "minimal" else "check_unique"
   )
 
   if (!missing(...)) {
@@ -427,7 +428,8 @@ across_setup <- function(
   .caller_env,
   mask,
   error_call = caller_env(),
-  across_if_fn = "across"
+  across_if_fn = "across",
+  name_repair = "check_unique"
 ) {
   cols <- enquo(cols)
 
@@ -464,7 +466,7 @@ across_setup <- function(
       glue_mask <- across_glue_mask(.caller_env, .col = names_vars, .fn = "1")
       names <- vec_as_names(
         glue(names, .envir = glue_mask),
-        repair = "check_unique",
+        repair = name_repair,
         call = error_call
       )
     } else {
@@ -505,7 +507,7 @@ across_setup <- function(
   )
   names <- vec_as_names(
     glue(names, .envir = glue_mask),
-    repair = "check_unique",
+    repair = name_repair,
     call = error_call
   )
 
