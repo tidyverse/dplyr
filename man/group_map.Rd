@@ -31,11 +31,13 @@ that identifies the group
 
 \item{...}{Additional arguments passed on to \code{.f}}
 
-\item{.keep}{are the grouping variables kept in \code{.x}}
+\item{.keep}{are the grouping variables kept in \code{.x}. Ignored for rowwise
+data frames, where \code{.x} always contains all columns.}
 }
 \value{
 \itemize{
-\item \code{group_modify()} returns a grouped tibble. In that case \code{.f} must return a data frame.
+\item \code{group_modify()} returns a grouped tibble, or a rowwise tibble for rowwise
+input. In that case \code{.f} must return a data frame.
 \item \code{group_map()} returns a list of results from calling \code{.f} on each group.
 \item \code{group_walk()} calls \code{.f} for side effects and returns the input \code{.tbl}, invisibly.
 }
