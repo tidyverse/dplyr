@@ -1,3 +1,29 @@
+# across(.unpack =) delays the `.names` uniqueness check until after unpacking (#6934)
+
+    Code
+      mutate(df, across(var1, list(function(x) metric_a(x), function(x) metric_a(x)),
+      .unpack = "{inner}", .names = "{.col}_"))
+    Condition
+      Error in `mutate()`:
+      i In argument: `across(...)`.
+      Caused by error in `across()`:
+      ! Names must be unique.
+      x These names are duplicated:
+        * "a" at locations 1 and 3.
+        * "a_info" at locations 2 and 4.
+
+---
+
+    Code
+      mutate(df, across(var1, list(identity, identity), .names = "{.col}_"))
+    Condition
+      Error in `mutate()`:
+      i In argument: `across(var1, list(identity, identity), .names = "{.col}_")`.
+      Caused by error in `across()`:
+      ! Names must be unique.
+      x These names are duplicated:
+        * "var1_" at locations 1 and 2.
+
 # across(.unpack =) errors if the unpacked data frame has non-unique names
 
     Code
