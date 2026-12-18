@@ -169,7 +169,7 @@ groups.data.frame <- function(x) {
 group_size <- function(x) UseMethod("group_size")
 #' @export
 group_size.data.frame <- function(x) {
-  lengths(group_rows(x))
+  lengths(unclass(group_rows(x)))
 }
 
 #' @export

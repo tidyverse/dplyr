@@ -291,8 +291,16 @@ group_data_trim <- function(group_data, preserve = FALSE) {
     return(group_data)
   }
 
-  non_empty <- lengths(group_data$".rows") > 0
-  group_data[non_empty, , drop = FALSE]
+  rows <- unclass(group_data$".rows")
+  non_empty <- lengths(rows) > 0
+  if (all(non_empty)) {
+    return(group_data)
+  }
+
+  group_data$.rows <- rows
+  group_data <- group_data[non_empty, , drop = FALSE]
+  group_data$.rows <- new_list_of(group_data$.rows, ptype = integer())
+  group_data
 }
 
 # Helpers -----------------------------------------------------------------

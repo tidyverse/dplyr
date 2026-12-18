@@ -1,5 +1,8 @@
 # dplyr (development version)
 
+* `filter()` and `arrange()` rebuild groups faster, and `group_size()` is faster
+  for grouped data frames (@EinMaulwurf).
+
 # dplyr 1.2.1
 
 * dplyr is now fully compliant with the R C API (#7819).
