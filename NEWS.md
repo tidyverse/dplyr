@@ -1,5 +1,8 @@
 # dplyr (development version)
 
+* `filter()` and `filter_out()` use less memory for ungrouped data frames
+  and tibbles (@EinMaulwurf).
+
 # dplyr 1.2.1
 
 * dplyr is now fully compliant with the R C API (#7819).

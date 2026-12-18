@@ -117,7 +117,7 @@ DataMask <- R6Class(
       eval()
     },
 
-    eval_all_filter = function(quos, invert, env_filter) {
+    eval_all_filter = function(quos, invert, env_filter, direct) {
       eval <- function() {
         .Call(
           `dplyr_mask_eval_all_filter`,
@@ -125,7 +125,8 @@ DataMask <- R6Class(
           invert,
           private,
           private$size,
-          env_filter
+          env_filter,
+          direct
         )
       }
       eval()

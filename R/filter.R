@@ -300,10 +300,17 @@ filter_rows <- function(
 
   invert <- verb == "filter_out"
 
+  # Only skip the row mapping when we know .rows is seq_len(nrow(data)).
+  # Subclasses can supply their own group_data() method.
+  direct <- by$type == "ungrouped" &&
+    (identical(class(data), "data.frame") ||
+      identical(class(data), c("tbl_df", "tbl", "data.frame")))
+
   filter_eval(
     dots = dots,
     dots_expanded = dots_expanded,
     invert = invert,
+    direct = direct,
     mask = mask,
     error_call = error_call,
     user_env = user_env
@@ -360,6 +367,7 @@ filter_eval <- function(
   dots,
   dots_expanded,
   invert,
+  direct,
   mask,
   error_call = caller_env(),
   user_env = caller_env(2)
@@ -381,7 +389,7 @@ filter_eval <- function(
   )
 
   out <- withCallingHandlers(
-    mask$eval_all_filter(dots_expanded, invert, env_filter),
+    mask$eval_all_filter(dots_expanded, invert, env_filter, direct),
     error = dplyr_error_handler(
       dots = dots,
       mask = mask,
