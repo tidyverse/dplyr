@@ -13,6 +13,19 @@ test_that("row_slice preserves empty groups if requested", {
   expect_equal(group_data(out)$.rows, list_of(integer(), c(1L, 2L), integer()))
 })
 
+test_that("row_slice keeps row lists as list_of when trimming or preserving groups", {
+  gf <- group_by(data.frame(g = c(1, 1, 2, 2, 3, 3)), g)
+
+  kept <- dplyr_row_slice(gf, seq_len(nrow(gf)))
+  expect_identical(group_data(kept), group_data(gf))
+
+  trimmed <- dplyr_row_slice(gf, c(1L, 3L))
+  expect_identical(
+    group_data(trimmed)$.rows,
+    list_of(1L, 2L, .ptype = integer())
+  )
+})
+
 # dplyr_col_modify --------------------------------------------------------
 
 test_that("empty cols returns input", {
