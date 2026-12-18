@@ -141,11 +141,19 @@ SEXP eval_filter_one(SEXP quos,
   return reduced;
 }
 
+static
+void filter_invert(int* p_keep, R_xlen_t n) {
+  for (R_xlen_t i = 0; i < n; ++i) {
+    p_keep[i] = !p_keep[i];
+  }
+}
+
 SEXP dplyr_mask_eval_all_filter(SEXP quos,
                                 SEXP invert,
                                 SEXP env_private,
                                 SEXP s_n,
-                                SEXP env_filter) {
+                                SEXP env_filter,
+                                SEXP direct) {
   DPLYR_MASK_INIT();
 
   // Ensure we pass a list of quosures, which forces `rlang::eval_tidy()` to
@@ -157,6 +165,23 @@ SEXP dplyr_mask_eval_all_filter(SEXP quos,
   const SEXP* p_rows = VECTOR_PTR_RO(rows);
 
   const R_xlen_t n = Rf_asInteger(s_n);
+
+  // For ordinary ungrouped data, the result is already in row order.
+  // Avoid materialising seq_len(n) and copying into a second logical vector.
+  if (LOGICAL_ELT(direct, 0) && ngroups == 1 && Rf_xlength(p_rows[0]) == n) {
+    DPLYR_MASK_ITERATION_INIT();
+    DPLYR_MASK_SET_GROUP(0);
+
+    SEXP keep = PROTECT(eval_filter_one(quos, mask, env, n, env_filter, true));
+    if (LOGICAL_ELT(invert, 0)) {
+      filter_invert(LOGICAL(keep), n);
+    }
+
+    UNPROTECT(1);
+    DPLYR_MASK_ITERATION_FINALISE();
+    DPLYR_MASK_FINALISE();
+    return keep;
+  }
 
   SEXP keep = PROTECT(Rf_allocVector(LGLSXP, n));
   int* p_keep = LOGICAL(keep);
@@ -191,9 +216,7 @@ SEXP dplyr_mask_eval_all_filter(SEXP quos,
   }
 
   if (LOGICAL_ELT(invert, 0)) {
-    for (R_xlen_t i = 0; i < n; ++i) {
-      p_keep[i] = !p_keep[i];
-    }
+    filter_invert(p_keep, n);
   }
 
   UNPROTECT(1);

@@ -868,3 +868,22 @@ test_that("catches `by` typo (#6647)", {
     filter_out(df, by = x)
   })
 })
+
+test_that("filter keeps ungrouped rows in order and handles missing conditions", {
+  for (df in list(data.frame(x = 1:4), tibble(x = 1:4))) {
+    keep <- c(FALSE, TRUE, NA, TRUE)
+    expect_identical(filter(df, keep)$x, c(2L, 4L))
+    expect_identical(filter_out(df, keep)$x, c(1L, 3L))
+    expect_identical(filter(df, cur_group_rows() > 2L)$x, 3:4)
+    expect_identical(filter(df, x <= n(), .by = c())$x, 1:4)
+  }
+})
+
+test_that("a single group can have a nontrivial row mapping", {
+  df <- new_grouped_df(
+    tibble(x = 1:4, g = 1L),
+    tibble(g = 1L, ".rows" := list(c(3L, 1L, 4L, 2L)))
+  )
+  expect_identical(filter(df, x > 2L)$x, 3:4)
+  expect_identical(filter_out(df, x > 2L)$x, 1:2)
+})
