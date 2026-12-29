@@ -42,6 +42,13 @@ row, 0 column tibble, so an exact replacement is more like:
 out <- vctrs::vec_recycle_common(..., .size = size)
 tibble::new_tibble(out, nrow = size)
 }\if{html}{\out{</div>}}
+
+With \code{\link[=rowwise]{rowwise()}} data, \code{pick()} uses the contents of each selected list
+column element, just like a bare column name in the same expression. A list
+column containing a vector of length two can therefore produce a two-row
+tibble. To pass the original list column element to a function that expects a
+one-row tibble, wrap it in a list explicitly, for example
+\code{tibble(value = list(value))}.
 }
 \examples{
 df <- tibble(
@@ -74,6 +81,11 @@ df |> my_group_by(c(x, starts_with("z")))
 
 # Or you can use it to dynamically select columns to `count()` by
 df |> count(pick(starts_with("z")))
+
+# A rowwise list-column element can contribute more than one row.
+nested <- tibble(value = list(1:2, 3:4)) |> rowwise()
+nested |> mutate(picked_rows = nrow(pick(value)))
+nested |> mutate(wrapped_rows = nrow(tibble(value = list(value))))
 }
 \seealso{
 \code{\link[=across]{across()}}

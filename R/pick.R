@@ -25,6 +25,13 @@
 #' tibble::new_tibble(out, nrow = size)
 #' ```
 #'
+#' With [rowwise()] data, `pick()` uses the contents of each selected list
+#' column element, just like a bare column name in the same expression. A list
+#' column containing a vector of length two can therefore produce a two-row
+#' tibble. To pass the original list column element to a function that expects a
+#' one-row tibble, wrap it in a list explicitly, for example
+#' `tibble(value = list(value))`.
+#'
 #' @param ... <[`tidy-select`][dplyr_tidy_select]>
 #'
 #'   Columns to pick.
@@ -68,6 +75,11 @@
 #'
 #' # Or you can use it to dynamically select columns to `count()` by
 #' df |> count(pick(starts_with("z")))
+#'
+#' # A rowwise list-column element can contribute more than one row.
+#' nested <- tibble(value = list(1:2, 3:4)) |> rowwise()
+#' nested |> mutate(picked_rows = nrow(pick(value)))
+#' nested |> mutate(wrapped_rows = nrow(tibble(value = list(value))))
 pick <- function(...) {
   # This is the evaluation fallback for `pick()`, which runs:
   # - When users call `pick()` outside of a mutate-like context.
